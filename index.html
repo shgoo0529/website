@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>머니펫 - 합리적 소비 습관 만들기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bgLayer" class="bgLayer"></div>
+  <main class="app">
+    <header class="header">
+      <h1>💰 머니펫</h1>
+      <button class="reset-btn" title="초기화">초기화</button>
+    </header>
+
+    <section class="main-screen">
+      <!-- Splash / slogan on first load -->
+      <div class="splash" id="splash">
+        <div class="splash-text">💡 머니펫 — 합리적 소비 습관 만들기</div>
+      </div>
+
+      <div class="pet-area">
+        <div class="pet-container">
+          <!-- dynamic visual mount point -->
+          <div class="pet-visual" aria-hidden="true"></div>
+          <div class="pet-info">
+            <div class="pet-level">레벨 <span class="level-number">1</span> - "<span class="pet-name">머니</span>"</div>
+            <div class="pet-message">환영해요! 목표를 설정해주세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-row">
+          <div>
+            <div class="label">이번 달 예산</div>
+            <div class="goal">목표: <span class="monthly-goal">0</span>원</div>
+            <div class="remaining">남은 금액: <span class="remaining-amt">0</span>원</div>
+            <div class="used">사용: <span class="used-amt">0</span>원 (<span class="used-percent">0</span>%)</div>
+          </div>
+        </div>
+        <div class="budget-progress">
+          <div class="progress-fill" style="width:0%"></div>
+          <div class="progress-text"></div>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-display">
+          <div class="score-number"><span class="score">50</span></div>
+          <div class="score-label">합리적 소비 점수</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="recordBtn">소비 기록하기</button>
+        <button class="btn" id="viewRecordsBtn">기록 보기</button>
+        <button class="btn btn-calendar" id="calendarBtn">📅 캘린더 보기</button>
+        <button class="btn" id="feedBtn" title="간식 주기">🍪 간식 주기</button>
+        <button class="btn" id="petBtn" title="쓰다듬기">🤍 쓰다듬기</button>
+      </div>
+
+      <div class="records-list hidden">
+        <h3>최근 기록</h3>
+        <ul class="records"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- 초기 설정 모달 -->
+  <div class="modal" id="setupModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-content">
+      <h2>환영합니다! 🎉</h2>
+      <label>이번 달 목표 소비금액 (원)</label>
+      <input type="number" id="monthlyGoalInput" placeholder="예: 500000" min="0">
+      <label>펫 이름</label>
+      <input type="text" id="petNameInput" placeholder="예: 머니, 코인">
+      <label>캐릭터 선택</label>
+      <div class="radio-group species-select">
+        <label><input type="radio" name="species" value="bird" checked> 새</label>
+        <label><input type="radio" name="species" value="dragon"> 용</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" id="saveSetup">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 모달 -->
+  <div class="modal" id="recordModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-content">
+      <h2>오늘의 소비</h2>
+      <label>무엇을 샀나요?</label>
+      <input type="text" id="itemInput" placeholder="예: 점심, 책">
+      <label>얼마를 썼나요? (원)</label>
+      <input type="number" id="amountInput" placeholder="0" min="0">
+      <label>이 소비는...</label>
+      <div class="radio-group">
+        <label><input type="radio" name="rational" value="necessary" checked> 꼭 필요했어요 (합리적)</label>
+        <label><input type="radio" name="rational" value="planned"> 계획된 구매였어요</label>
+        <label><input type="radio" name="rational" value="impulse"> 충동구매였어요</label>
+        <label><input type="radio" name="rational" value="regret"> 후회돼요 (불합리)</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" id="saveRecord">기록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 캘린더 모달 -->
+  <div id="calendarModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-content calendar-modal">
+      <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📅 소비 캘린더</h3>
+        <button class="close-btn" id="closeCalendarBtn" style="font-size:1.4rem;background:transparent;border:none;cursor:pointer">&times;</button>
+      </div>
+
+      <div class="calendar-container">
+        <div class="calendar-nav">
+          <button class="nav-btn" id="prevMonthBtn">◀</button>
+          <div class="current-month" id="currentMonth">2025년 1월</div>
+          <button class="nav-btn" id="nextMonthBtn">▶</button>
+        </div>
+
+        <div class="calendar-header">
+          <div class="day-label">일</div>
+          <div class="day-label">월</div>
+          <div class="day-label">화</div>
+          <div class="day-label">수</div>
+          <div class="day-label">목</div>
+          <div class="day-label">금</div>
+          <div class="day-label">토</div>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="calendar-legend">
+          <div class="legend-item"><span class="legend-color zero"></span><span>소비 없음</span></div>
+          <div class="legend-item"><span class="legend-color low"></span><span>1만원 이하</span></div>
+          <div class="legend-item"><span class="legend-color medium"></span><span>1~5만원</span></div>
+          <div class="legend-item"><span class="legend-color high"></span><span>5만원 이상</span></div>
+        </div>
+
+        <div class="selected-date-info" id="selectedDateInfo" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 예산 경고 -->
+
+  <script src="script.js"></script>
+</body>
+</html>
